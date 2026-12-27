@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="quickforge"
+version="${mod_version}"
+displayName="QuickForge 快捷附魔台"
+authors="quickforge"
+description='''
+手持物品打开 GUI，自定义附魔等级（可突破上限、可一次加多个），并一键设置无法破坏。
+快捷键默认 V，可在「按键设置」里改。
+'''
+
+[[dependencies.quickforge]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.quickforge]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
