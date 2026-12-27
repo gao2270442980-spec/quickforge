@@ -1,84 +1,95 @@
-# QuickForge 快捷附魔台（1.20.1 Forge）
+<p align="center">
+  <img src="icon.png" width="160" alt="QuickForge icon">
+</p>
 
-手持物品按 **V** 打开界面，自定义附魔等级、一次加多个附魔、突破等级上限，并给物品加上「无法破坏」。
+<h1 align="center">QuickForge 快捷附魔台</h1>
 
-> 本机位置：`G:\ModDev\quickforge`
-> Gradle：`G:\ModDev\tools\gradle-8.5`
-> 依赖缓存：`G:\ModDev\gradle-home`
-> 一键构建：双击 `build.bat`
+<p align="center">Minecraft <b>1.20.1 Forge</b> 可视化模组：附魔、耐久、药水效果，一个面板全搞定。</p>
+
+手持物品按 **V** 打开界面（可在按键绑定里修改）。所有操作在服务端执行并校验权限等级 2（单人存档需开启作弊 / 服务器 OP），客户端只发送“要写什么”。
 
 ## 功能
 
-- 左列 7 个常用附魔：锋利 / 保护 / 效率 / 时运 / 抢夺 / 耐久 / 经验修补
-- 右列 6 行自定义附魔：填 `附魔ID` + `等级`，任意模组附魔都能写（如 `apotheosis:...`）
-- 等级范围 1 ~ 32767（原版把等级存成 short，再大没意义）
-- 三个开关：无法破坏 / 隐藏提示 / 清空原有附魔
-- 「一键999」把左列全部填成 999
-- 修改在**服务端**完成，客户端只发「要写什么」，所以多人服里没权限的玩家改不了
+### 物品页 · 附魔
+- **按手持物品自动筛选**：顶部两个页签，「适用附魔」只列能附到当前物品上的附魔（剑 / 镐 / 靴子 / 书各自不同，由原版 `canEnchant` 判定），「全部附魔」列出所有已注册附魔（含模组附魔），不适用的灰显但仍可写入
+- **等级自定义**：1 ~ 32767（NBT `lvl` 为 short），一次可写多种附魔，突破原版等级上限
+- **冲突检测**：基于原版 `Enchantment.isCompatibleWith`，发现互斥组合（如三叉戟的忠诚 / 激流 / 引雷，剑的锋利 / 亡灵杀手，时运 / 精准采集，经验修补 / 无限）会弹出红色确认弹窗，可「仍然附魔」或「返回修改」（已填数值不丢）
+- **开关**：无法破坏 / 隐藏提示 / 清空原有附魔
+- **特殊模式**：解除“只能修改不可堆叠物品”的限制，任意物品、整叠物品都能改；附魔书自动写入 `StoredEnchantments`；`RepairCost` 清零（避免铁砧“过于昂贵”）
+- **耐久**（特殊模式下可编辑）：显示当前物品的 `剩余 / 总耐久 / 已用`，填写想要的剩余耐久后应用即可（写入原版 `Damage` 字段），没有耐久的物品会提示
+
+### 药水效果页
+- 列出游戏内全部状态效果，每行填写等级 **1 ~ 255**
+- **目标玩家**：填在线玩家名，留空 = 自己
+- **持续时间**：1 ~ 1000000 秒，或勾选「无限」
+- **粒子效果**：可开关（对应原版 `hideParticles`）
+- 「清除效果」：清空目标玩家的全部状态效果（带二次确认）
+
+### 通用
+- **搜索框**：按中文名或注册名过滤（「夜视」/ `night_vision`），三个页签通用；过滤只隐藏不匹配行，已填数值保留
+- **滚动条**：可按住拖动，也可用鼠标滚轮
+- 面板尺寸自适应窗口，列表不重叠不裁切
+
+## 安装
+
+1. 从 [Releases](../../releases) 下载最新的 `quickforge-1.20.1-1.0.0.jar`
+2. 放入 `.minecraft/mods`（版本隔离时为 `versions/<版本>/mods`）
+3. 需要 Minecraft **1.20.1** + Forge **47.x**，Java 17
+
+## 构建
+
+本机环境：Gradle 8.5（`G:\ModDev\tools\gradle-8.5`）、依赖缓存（`G:\ModDev\gradle-home`）。
+
+```bash
+cd G:\ModDev\quickforge
+GRADLE_USER_HOME=/g/ModDev/gradle-home /g/ModDev/tools/gradle-8.5/bin/gradle build --no-daemon --console=plain
+```
+
+或直接双击 `build.bat`。产物在 `build/libs/quickforge-1.20.1-1.0.0.jar`。
 
 ## 目录结构
 
 ```
 quickforge/
-├── build.gradle / settings.gradle / gradle.properties
-├── src/main/resources/META-INF/mods.toml
-├── src/main/resources/assets/quickforge/lang/{zh_cn,en_us}.json
-└── src/main/java/com/quickforge/
-    ├── QuickForge.java                 入口
-    ├── client/
-    │   ├── ClientSetup.java            注册快捷键、监听按键
-    │   ├── KeyBindings.java            默认 V
-    │   └── QuickForgeScreen.java       ★ 整个界面（换版本时几乎不用改）
-    ├── network/
-    │   ├── QuickForgeNetwork.java      数据包通道
-    │   └── ApplyPacket.java            客户端 -> 服务端：附魔表 + 开关
-    └── server/
-        └── ItemEditor.java             ★ 物品修改层（换版本要重写的部分）
+├── build.gradle / settings.gradle / gradle.properties / build.bat
+├── icon.png                              仓库展示图（256x256）
+└── src/main/
+    ├── resources/
+    │   ├── META-INF/mods.toml            模组元数据（logoFile = quickforge_icon.png）
+    │   ├── pack.mcmeta                   资源包元数据（缺了语言文件不加载）
+    │   ├── quickforge_icon.png           模组图标（256x256）
+    │   └── assets/quickforge/lang/       中文 / 英文语言文件
+    └── java/com/quickforge/
+        ├── QuickForge.java               模组入口
+        ├── client/
+        │   ├── ClientSetup.java          注册快捷键
+        │   ├── KeyBindings.java          默认 V
+        │   ├── QuickForgeScreen.java     主界面（三页签 + 搜索 + 耐久 + 药水）
+        │   ├── ConflictScreen.java       附魔冲突确认弹窗
+        │   └── ConfirmActionScreen.java  清除操作确认弹窗
+        ├── network/
+        │   ├── QuickForgeNetwork.java    数据包通道
+        │   ├── ApplyPacket.java          物品修改请求
+        │   └── EffectPacket.java         药水效果请求
+        └── server/
+            ├── ItemEditor.java           物品修改层（附魔 / 无法破坏 / 耐久）
+            └── EffectEditor.java         状态效果施加与清除
 ```
 
-★ 标记的两个文件是核心。`QuickForgeScreen` 与版本无关；`ItemEditor` 才是每个 MC 版本要重写的约 60 行。
+## 说明文档
 
-## 构建
+更详细的操作步骤、生效范围、常见问题见 [特殊模式使用说明.md](特殊模式使用说明.md)。
 
-需要 **JDK 17**（你已经有了）和 **Gradle 8.x**。
+## 多版本移植备注
 
-```bash
-# 方式一：装一个 Gradle（推荐 8.5），然后
-cd quickforge
-gradle build
+一个 jar 覆盖 1.7~1.21 不现实（附魔存储格式改过三次、加载器也分 Forge / Fabric / NeoForge）。移植时 GUI 与网络层基本可直接复用，主要重写 `server/ItemEditor` 与 `EffectEditor`：
 
-# 方式二：用 IntelliJ IDEA 直接打开这个文件夹，右侧 Gradle 面板点 build
-```
+| 版本 | 附魔存储 | 备注 |
+|---|---|---|
+| 1.7.10 / 1.12.2 | NBT `ench` 列表，id 为数字 short | MCP 映射 |
+| 1.16.5 ~ 1.20.1 | `Enchantments`，字符串 id | 本项目（1.20.1 Forge） |
+| 1.20.6 / 1.21 | `enchantments` 数据组件 | 需改用 DataComponents API |
 
-产物在 `build/libs/quickforge-1.20.1-1.0.0.jar`，丢进 `mods` 即可。
+## License
 
-首次构建会下载 Forge MDK、MCP 映射和 Minecraft 反编译产物，**约 1GB**，都在 Gradle 缓存里。想把它放到 G 盘（不占系统盘）：
-
-```bash
-set GRADLE_USER_HOME=G:\PCL\gradle-home
-gradle build
-```
-
-`gradle.properties` 里已经注释好这一项，取消注释同理。
-
-## 触发条件与限制
-
-- 只有**主手、不可堆叠**的物品能改（工具、武器、护甲、盾牌）；一叠 64 个的方块会被拒绝，避免一次改整堆
-- 需要权限等级 2（单人存档开作弊 / 服务器 OP）
-- 锋利 999 的实际伤害不是线性 999 倍：原版每条附魔等级都单独算一遍加成，会非常离谱但也可能被攻击力属性上限截断
-- 写进去的附魔 ID 必须是真实存在的，写错不会崩档，只是在物品上显示为无效果
-
-## 多版本移植说明
-
-一个 jar 覆盖 1.7~1.21 做不到，因为附魔的存储方式改过三次、加载器也分成两套。实际做法是同一套 GUI 代码 + 不同分支的 `ItemEditor`：
-
-| 版本 | 附魔存储 | GUI 基类 | 网络 | 备注 |
-|---|---|---|---|---|
-| 1.7.10 | NBT `ench` 列表，id 是**数字 short** | GuiScreen | SimpleNetworkWrapper | MCP 映射 |
-| 1.12.2 | 同上（数字 id） | GuiScreen | SimpleNetworkWrapper | `Enchantment.getEnchantmentID` |
-| 1.16.5 | `Enchantments`，id 变**字符串** | Screen | SimpleChannel | 与本项目结构一致 |
-| 1.18.2 / 1.19.2 | 同上 | Screen | SimpleChannel | 只改映射名 |
-| **1.20.1** | 同上 | Screen | SimpleChannel | **本项目** |
-| 1.20.6 / 1.21 | `enchantments` **数据组件**，`unbreakable={}` | Screen | SimpleChannel / NeoForge | 要换 DataComponents API |
-
-移植顺序建议：先复制整个项目，改 `build.gradle` 的 `minecraft { }` 块和 `mods.toml` 的版本范围，然后只重写 `ItemEditor.apply()`。
+MIT

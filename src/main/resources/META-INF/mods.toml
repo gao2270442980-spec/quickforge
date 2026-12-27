@@ -6,6 +6,7 @@ license="MIT"
 modId="quickforge"
 version="${mod_version}"
 displayName="QuickForge 快捷附魔台"
+logoFile="quickforge_icon.png"
 authors="quickforge"
 description='''
 手持物品打开 GUI，自定义附魔等级（可突破上限、可一次加多个），并一键设置无法破坏。
